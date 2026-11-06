@@ -10,7 +10,7 @@ Android. Code, patches and the full evidence log live in the
 
 Legend: ✅ works · 🟡 works partly / with limits · ❌ not working yet · ⏸️ on hold on purpose · ❓ unknown
 
-*Status as of 5 November 2026. Every ✅ is backed by a dated log or measurement in
+*Status as of 6 November 2026. Every ✅ is backed by a dated log or measurement in
 [STATUS.md](https://github.com/EberhartLeberhart/Mainline-Linux-f-r-das-Xiaomi-Redmi-A5-serenity-/blob/main/STATUS.md) (German).*
 
 ## Core
@@ -63,7 +63,7 @@ Legend: ✅ works · 🟡 works partly / with limits · ❌ not working yet · �
 | USB device mode | MUSB | `musb-sprd` | ✅ | network (NCM) + serial console (ACM), SSH over USB |
 | USB host mode | MUSB | `musb-sprd` | ✅ | through a powered hub; USB Ethernet (RTL8153) works |
 | USB role switching | — | own service | 🟡 | automatic, rare failure |
-| Wi-Fi | Marlin3 in the WCN core (SC2355) | `sprd_wcn`, `sprd_sipc`, `sc23xx_wlan` (Otto Pflüger) | ✅ | 2.4 + 5 GHz, WPA2, DHCP, SSH over Wi-Fi; fixed MAC derived from the chip ID; reachable from the LAN (ARP). Autostart not finished; firmware must come from your own phone |
+| Wi-Fi | Marlin3 in the WCN core (SC2355) | `sprd_wcn`, `sprd_sipc`, `sc23xx_wlan` (Otto Pflüger) | ✅ | 2.4 + 5 GHz, WPA2, DHCP, SSH over Wi-Fi; fixed MAC derived from the chip ID; reachable from the LAN (ARP); autostart with on/off switch (`redmi-wlan.sh an\|aus`); firmware must come from your own phone |
 | Bluetooth | WCN core | — | ❌ | next after Wi-Fi |
 | FM radio / GNSS | WCN core | — | ❌ | |
 | Mobile (LTE) | modem + TEE | — | ⏸️ | deliberately on hold until the legal side is clear |

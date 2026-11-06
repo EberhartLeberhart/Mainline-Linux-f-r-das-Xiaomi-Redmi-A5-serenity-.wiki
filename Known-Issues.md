@@ -7,7 +7,7 @@
 - **USB network interface name on the PC changes on every boot** (no fixed gadget MAC yet); `werkzeuge/pc/net.sh`
   finds it.
 - **Wi-Fi:** first packet to the phone takes ~0.25 s (the phone sleeps between beacons and wakes every DTIM — normal
-  power saving). DHCP takes ~45 s after connecting. Upload rate to the access point is low (6 Mbit/s).
+  power saving). DHCP takes 14–45 s after connecting; right after boot the first WPA2 handshake sometimes times out (reason 15) and `wpa_supplicant` reconnects by itself a few seconds later. Switching Wi-Fi off (`redmi-wlan.sh aus`) disconnects at once, but the Wi-Fi core itself only stays off from the next boot on. Upload rate to the access point is low (6 Mbit/s).
 - **I²C controller reports no NACK:** empty addresses return the last value read — never trust a bus scan alone.
 - **No suspend** (deep sleep of the whole SoC): known obstacles from the related RG Rotate project (same PMIC):
   fuel gauge `power-supplies`, watchdog without sleep callbacks, USB wake interrupt.
