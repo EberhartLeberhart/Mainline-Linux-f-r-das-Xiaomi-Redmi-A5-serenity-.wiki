@@ -10,7 +10,7 @@ Android. Code, patches and the full evidence log live in the
 
 Legend: ✅ works · 🟡 works partly / with limits · ❌ not working yet · ⏸️ on hold on purpose · ❓ unknown
 
-*Status as of 6 November 2026. Every ✅ is backed by a dated log or measurement in
+*Status as of 8 November 2026. Every ✅ is backed by a dated log or measurement in
 [STATUS.md](https://github.com/EberhartLeberhart/Mainline-Linux-f-r-das-Xiaomi-Redmi-A5-serenity-/blob/main/STATUS.md) (German).*
 
 ## Core
@@ -19,6 +19,7 @@ Legend: ✅ works · 🟡 works partly / with limits · ❌ not working yet · �
 |---|---|---|---|---|
 | CPU | 6× Cortex-A55 + 2× Cortex-A75 | PSCI, `sprd-cpufreq-v2` | ✅ | all 8 cores, frequency scaling (A55 614–1612 MHz, A75 768–1820 MHz), deep idle on all cores |
 | Boot | bootloader (LK), A/B slots | — | ✅ | cold and warm boot reliable; Linux on slot b, Android stays on slot a as rescue |
+| Root filesystem check | — | systemd-fsck | ✅ | `/` is mounted read-only first and checked (and repaired) on every boot (since 7 Nov 2026) |
 | Kernel size | — | — | 🟡 | must stay well below ~48 MB or it won't boot after a real power-off (slim config: ~28 MB) |
 | eMMC | SDHCI | `sdhci-sprd` | ✅ | root filesystem on `userdata` |
 | microSD | SDHCI | `sdhci-sprd` | ✅ | SDXC, high speed (~21 MB/s read); UHS not yet |
@@ -40,7 +41,8 @@ Legend: ✅ works · 🟡 works partly / with limits · ❌ not working yet · �
 
 | Component | Chip / block | Driver | Status | Notes |
 |---|---|---|---|---|
-| Display | DPU + DSI, panel NT36528 (720×1640) | `sprd-drm` + own panel driver | ✅ | kernel powers the panel itself, brightness, sleep/wake, ESD check every 3 s |
+| Display | DPU + DSI, panel C3Z_42 (NT36528, 720×1640) | `sprd-drm` + own panel driver | ✅ | kernel powers the panel itself, brightness, sleep/wake, ESD check every 3 s |
+| Display, 2nd panel variant | panel C3Z_36 (other chip, probably TD4160) | own panel driver | 🟡 | picture works (build `vendor_boot` with `PANEL=c3z36`), touch not yet; check your variant: `lcd_name` in the boot arguments, see BUILDING.md |
 | Touchscreen | NT36528 (TDDI, SPI) | `nt36xxx_spi` (RFC) + NT36528 support | ✅ | follows the panel (sleeps/wakes with it), reloads its firmware after a crash |
 | Buttons | PMIC EIC + GPIO 124 | — | ✅ | power, volume up/down |
 | Vibration motor | SC2730 | `sc27xx-vibra` | ✅ | force feedback |
@@ -53,7 +55,7 @@ Legend: ✅ works · 🟡 works partly / with limits · ❌ not working yet · �
 | GPU | Mali-G57 (1 core) | Panfrost + Mesa | ✅ | OpenGL ES 3.1, 384–850 MHz, rendering straight to the display (60 FPS with vsync) |
 | Vulkan | Mali-G57 | panvk | ❌ | Mesa does not support the Mali-G57 in panvk yet |
 | Video decoding | VPU | — | ❌ | no node in the device tree, no driver |
-| Audio | AGDSP, VBC, SC2730 codec | — | ❌ | vendor source for the chain found, not ported yet |
+| Audio | audio DSP, VBC, MCDT, SC2730 codec, AW8738-type amplifier | Otto Pflüger's ASoC drivers + own speaker path | 🟡 | **headphones and loudspeaker play music** (since 8 Nov 2026); mixer controls still set by hand (no UCM profile yet, see Known Issues); earpiece, microphone and headphone detection not yet |
 | Camera | — | — | ❌ | later |
 
 ## Connectivity
@@ -64,9 +66,9 @@ Legend: ✅ works · 🟡 works partly / with limits · ❌ not working yet · �
 | USB host mode | MUSB | `musb-sprd` | ✅ | through a powered hub; USB Ethernet (RTL8153) works |
 | USB role switching | — | own service | 🟡 | automatic, rare failure |
 | Wi-Fi | Marlin3 in the WCN core (SC2355) | `sprd_wcn`, `sprd_sipc`, `sc23xx_wlan` (Otto Pflüger) | ✅ | 2.4 + 5 GHz, WPA2, DHCP, SSH over Wi-Fi; fixed MAC derived from the chip ID; reachable from the LAN (ARP); autostart with on/off switch (`redmi-wlan.sh an\|aus`); firmware must come from your own phone |
-| Bluetooth | WCN core | — | ❌ | next after Wi-Fi |
+| Bluetooth | WCN core | `btsprdsipc` (Otto Pflüger) + own fix | ✅ | Bluetooth 5.0, Classic + LE, scanning works, autostart with on/off switch (`redmi-bt.sh an\|aus`); two config files must come from your own phone; pairing and audio not tested yet |
 | FM radio / GNSS | WCN core | — | ❌ | |
-| Mobile (LTE) | modem + TEE | — | ⏸️ | deliberately on hold until the legal side is clear |
+| Mobile (LTE) | modem + TEE | — | ⏸️ | deliberately on hold until the legal side is clear: an inquiry to Germany's Federal Network Agency (Bundesnetzagentur) was sent on 23 Oct 2026, the answer is still pending (a reminder is planned for the end of November) |
 
 ## Help wanted
 

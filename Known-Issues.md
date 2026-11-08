@@ -14,3 +14,7 @@
 - **USB host DMA:** only the DMA path works (PIO path, `musb_hdrc.use_dma=0`, is broken).
 
 Found something new? Add it here — with date, what you did and what you saw.
+- **Audio needs mixer settings before the first playback** (no UCM profile yet): `TX0 SEL` = IIS0, `RX0 SEL` = IIS1,
+  `FE_FAST_PLAYBACK TX Switch` and `FE_CAPTURE_DSP RX Switch` on, `TX0 MIXER0 Mode` = NOT_MIX, then `Headphone`/`Speaker`
+  switches. Playing before `FE_FAST_PLAYBACK TX Switch` is on leaves the audio DMA stuck until the next reboot. The
+  loudspeaker is already loud at `SPK Volume` 0 — start quiet. Details in STATUS.md, row "Ton".
