@@ -1,6 +1,6 @@
 # Known Issues
 
-- **Random crashes with CPU frequency scaling (found 21./22.11., fix in testing).** With `sprd-cpufreq-v2` loaded,
+- **Random crashes with CPU frequency scaling (found 21./22.11., fixed 22.11. with patch 0059).** With `sprd-cpufreq-v2` loaded,
   the phone crashed every 10–40 minutes under load (Firefox + video) and sometimes even when idle: Oopses and panics
   in unrelated places (scheduler, timer, cpuidle), single flipped bits in kernel code as seen by one core, registers
   read as zero. Cause: both CPU clusters share one supply (`DCDC_CPU`, bootloader: `power.from.extern=0`), but the
@@ -9,16 +9,19 @@
   resets instantly.
   - Proven on two phones: without frequency scaling (fixed 1.0 V from the bootloader) 60 min stress on all 8 cores
     without a single error; with each cluster held at a fixed frequency also stable.
-  - **Workaround:** `sudo systemctl disable redmi-cpufreq.service` and reboot (stable, but slower).
-  - **Fix in testing:** the cpufreq driver couples both clusters, so the shared supply always covers the higher demand
-    (patch 0058, not merged yet). First result: a stress test that crashed within one minute ran 30 minutes without an
-    error; daily-use test is running. The phone also feels smoother, because the little cores no longer drop to
-    614 MHz while the big cores are active (slightly higher idle power, to be measured).
+  - **Fix:** the cpufreq driver couples both clusters, so the shared supply always covers the higher demand
+    (patch 0059). A stress test that crashed within one minute ran 30 minutes without an error, and daily use with
+    Firefox and video ran 67 minutes without a single Oops (crashed after 9–40 minutes before). The phone also feels
+    smoother, because the little cores no longer drop to 614 MHz while the big cores are active (slightly higher idle
+    power, to be measured). The coupling can be switched off at runtime:
+    `echo 0 | sudo tee /sys/module/sprd_cpufreq_v2/parameters/couple_clusters`.
+  - **If you run an older kernel without patch 0059:** `sudo systemctl disable redmi-cpufreq.service` and reboot
+    (stable, but slower).
   - Crash reports survive a reboot via pstore/ramoops: `/var/lib/systemd/pstore/`.
-- **Audio DMA use-after-free after a stop (found 21.11., fix in testing).** `sprd-pcm-dma` reused a DMA descriptor
+- **Audio DMA use-after-free after a stop (found 21.11., fixed with patch 0058).** `sprd-pcm-dma` reused a DMA descriptor
   that was freed on `TRIGGER_STOP` when PipeWire restarted a stream (e.g. after an xrun) → Oops in
-  `vchan_tx_submit` at `dead000000000108`. Fixed by building a new descriptor in `prepare()` (patch 0057, not merged
-  yet). The same bug is in mainline.
+  `vchan_tx_submit` at `dead000000000108`. Fixed by building a new descriptor in `prepare()` (patch 0058). The same bug is
+  in mainline.
 - **Kernel too large → no boot after power-off.** Keep the image well below ~48 MB (the bootloader's load area).
   A warm reboot may still work, which hides the problem.
 - **Slot b falls back to Android after 7 boots** if `redmi-boot-ok.service` is missing — it marks slot b as

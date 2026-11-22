@@ -17,7 +17,7 @@ Legend: ✅ works · 🟡 works partly / with limits · ❌ not working yet · �
 
 | Component | Chip / block | Driver | Status | Notes |
 |---|---|---|---|---|
-| CPU | 6× Cortex-A55 + 2× Cortex-A75 | PSCI, `sprd-cpufreq-v2` | 🟡 | all 8 cores, deep idle on all cores. Frequency scaling (A55 614–1612 MHz, A75 768–1820 MHz) causes random crashes, a driver fix is in testing — see [[Known Issues]] |
+| CPU | 6× Cortex-A55 + 2× Cortex-A75 | PSCI, `sprd-cpufreq-v2` | ✅ | all 8 cores, deep idle on all cores, frequency scaling (A55 614–1612 MHz, A75 768–1820 MHz). Both clusters share one supply; the driver keeps it high enough for both (patch 0059, see [[Known Issues]]) |
 | Boot | bootloader (LK), A/B slots | — | ✅ | cold and warm boot reliable; Linux on slot b, Android stays on slot a as rescue |
 | Root filesystem check | — | systemd-fsck | ✅ | `/` is mounted read-only first and checked (and repaired) on every boot (since 7 Nov 2026) |
 | Kernel size | — | — | 🟡 | must stay well below ~48 MB or it won't boot after a real power-off (slim config: ~28 MB) |
